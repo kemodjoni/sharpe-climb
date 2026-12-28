@@ -7,3 +7,7 @@ That margin matters because the cost floor is not small: the Raydium fee alone i
 Honest risk: some of the skipped small repricing signals may be real, and this change could forgo genuine, if thin, profits. The trade-off is fewer marginal trades and lower cost drag versus possibly missing small real edges.
 
 No local backtest was run for this change; the claim here is only the mechanism above, not a measured Sharpe improvement.
+
+## Exposure floor fix
+
+The desk check reported mean gross exposure 0.4964, below the exposure floor. `strategy/joint-book.js` therefore raises `GROSS_BONUS` from 4.1e-5 to 2.2e-4: the negative gross price fills the book where it adds least risk (lowest idiosyncratic variance legs first), targeting mean gross >= 0.85 while the gross cap in `bestBook` still bounds total exposure at 1. Honest risk: the added gross is incentive-driven rather than signal-driven, so it can add variance and turnover cost without alpha; the desk check on this PR is the measurement.
